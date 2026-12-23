@@ -1,0 +1,13 @@
+Créer chaque mesure séparément dans le modèle sémantique. Les noms de tables sont ceux du Lakehouse.
+
+Ventes nettes = SUM('gold_favorita_daily_sales'[net_units_sold])
+Unités positives = SUM('gold_favorita_daily_sales'[positive_units_sold])
+Retours = SUM('gold_favorita_daily_sales'[returned_units])
+Taux de retour = DIVIDE([Retours], [Unités positives])
+Enregistrements de vente = SUM('gold_favorita_daily_sales'[sales_records])
+Quantité nette prévue = SUM('gold_favorita_future_predictions'[ventes_predites])
+Nombre de magasins prévus = DISTINCTCOUNT('gold_favorita_future_predictions'[store_nbr])
+Nombre de familles prévues = DISTINCTCOUNT('gold_favorita_future_predictions'[family])
+MAE backtest modèle = DIVIDE(SUMX('gold_favorita_backtest_metrics', 'gold_favorita_backtest_metrics'[mae_modele] * 'gold_favorita_backtest_metrics'[observations_evaluables]), SUM('gold_favorita_backtest_metrics'[observations_evaluables]))
+MAE backtest baseline = DIVIDE(SUMX('gold_favorita_backtest_metrics', 'gold_favorita_backtest_metrics'[mae_baseline] * 'gold_favorita_backtest_metrics'[observations_evaluables]), SUM('gold_favorita_backtest_metrics'[observations_evaluables]))
+Gain MAE backtest = DIVIDE([MAE backtest baseline] - [MAE backtest modèle], [MAE backtest baseline])

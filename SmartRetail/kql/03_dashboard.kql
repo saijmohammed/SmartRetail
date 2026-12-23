@@ -1,0 +1,40 @@
+// Une requête = une tuile. Fenêtre glissante de 60 min, horaires UTC.
+// Les events de la source sont simulés, jamais des ventes historiques réellement survenues à cette date.
+// KPI : dédupliquer les transaction_id, vérifier les champs et compter le volume net.
+RetailSalesEvents
+| where event_time >= ago(1h) and event_type == 'SALE' and is_simulated == true
+| where isnotempty(transaction_id) and isnotnull(unit_sales)
+| summarize arg_max(event_time, *) by transaction_id
+| summarize Transactions=count(), Unites=sum(unit_sales), MagasinsActifs=dcount(store_nbr), FamillesActives=dcount(family)
+
+// Chronologie
+RetailSalesEvents
+| where event_time >= ago(1h) and event_type == 'SALE' and is_simulated == true
+| where isnotempty(transaction_id)
+| summarize arg_max(event_time, *) by transaction_id
+| summarize Unites=sum(unit_sales) by bin(event_time, 1m)
+| order by event_time asc
+| render timechart
+
+// Par magasin
+RetailSalesEvents
+| where event_time >= ago(1h) and event_type == 'SALE' and is_simulated == true
+| where isnotempty(transaction_id)
+| summarize arg_max(event_time, *) by transaction_id
+| summarize Unites=sum(unit_sales), Transactions=count() by store_nbr
+| top 10 by Unites desc
+
+// Par famille
+RetailSalesEvents
+| where event_time >= ago(1h) and event_type == 'SALE' and is_simulated == true
+| where isnotempty(transaction_id)
+| summarize arg_max(event_time, *) by transaction_id
+| summarize Unites=sum(unit_sales) by family
+| order by Unites desc
+
+// Transactions en promotion
+RetailSalesEvents
+| where event_time >= ago(1h) and event_type == 'SALE' and is_simulated == true
+| where isnotempty(transaction_id)
+| summarize arg_max(event_time, *) by transaction_id
+| summarize Transactions=count() by onpromotion

@@ -1,0 +1,5 @@
+RetailSalesEvents
+| where is_simulated == true and event_type == "SALE" and isnotempty(transaction_id)
+| summarize arg_max(event_time, *) by transaction_id
+| summarize DernierUTC=max(event_time), Transactions_5min=countif(event_time between (ago(5m) .. now()))
+| extend AgeSecondes=datetime_diff('second',now(),DernierUTC), SeuilDepasse=Transactions_5min > 100

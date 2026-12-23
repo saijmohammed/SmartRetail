@@ -1,0 +1,20 @@
+// Contrôle de schéma et de données : règles de démonstration, non un modèle d'anomalies appris.
+RetailSalesEvents
+| where event_time >= ago(1h) or isnull(event_time)
+| where isempty(transaction_id) or isempty(family) or isnull(event_time) or isnull(store_nbr) or store_nbr !between (1 .. 54) or isnull(item_nbr) or isnull(unit_sales)
+| take 100
+
+// Doublons potentiels (les deux destinations doivent être vérifiées pour éviter double ingestion).
+RetailSalesEvents
+| where event_time >= ago(1h) and isnotempty(transaction_id)
+| summarize Nb=count() by transaction_id
+| where Nb > 1
+
+// Seuil illustratif : plus de 100 unités en une minute par magasin (à calibrer selon le trafic).
+RetailSalesEvents
+| where event_time >= ago(5m) and event_type == 'SALE' and is_simulated == true
+| where isnotempty(transaction_id)
+| summarize arg_max(event_time, *) by transaction_id
+| summarize Unites=sum(unit_sales) by store_nbr, bin(event_time, 1m)
+| where Unites > 100
+| order by event_time desc

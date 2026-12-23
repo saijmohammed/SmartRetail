@@ -1,0 +1,1 @@
+{"pipeline":"SmartRetail_Orchestration","ExecutionComplete":false,"falseWaitSeconds":1,"trueNotebookOrder":["01","02","03","04","05","06","07"],"dependency":"Succeeded","retry":0,"timeout":"12:00:00","lakehouse":"SmartRetailLakehouse","schema":"dbo"}

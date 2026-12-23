@@ -1,0 +1,11 @@
+// Exécuter chaque bloc séparément dans un KQL Queryset connecté à la base SmartRetail_Eventhouse.
+.show tables
+
+// Si la table existe :
+.show table RetailSalesEvents schema
+
+RetailSalesEvents
+| take 10
+
+RetailSalesEvents
+| count

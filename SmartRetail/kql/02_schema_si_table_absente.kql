@@ -1,0 +1,5 @@
+// OPTIONNEL. Ne pas exécuter si RetailSalesEvents existe déjà : inspecter son schéma et son mapping.
+// Exécuter les deux commandes séparément, puis configurer la destination avec ce mapping si disponible.
+.create table RetailSalesEvents (transaction_id:string, event_time:datetime, store_nbr:int, item_nbr:int, family:string, unit_sales:real, onpromotion:bool, event_type:string, is_simulated:bool)
+
+.create-or-alter table RetailSalesEvents ingestion json mapping 'RetailSalesEventsJson' '[{"column":"transaction_id","Properties":{"Path":"$.transaction_id"}},{"column":"event_time","Properties":{"Path":"$.event_time"}},{"column":"store_nbr","Properties":{"Path":"$.store_nbr"}},{"column":"item_nbr","Properties":{"Path":"$.item_nbr"}},{"column":"family","Properties":{"Path":"$.family"}},{"column":"unit_sales","Properties":{"Path":"$.unit_sales"}},{"column":"onpromotion","Properties":{"Path":"$.onpromotion"}},{"column":"event_type","Properties":{"Path":"$.event_type"}},{"column":"is_simulated","Properties":{"Path":"$.is_simulated"}}]'
